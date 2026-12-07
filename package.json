@@ -1,0 +1,9 @@
+{
+  "name": "dayflow-push-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional Web Push backend for DayFlow reminders",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "web-push": "^3.6.7" }
+}
