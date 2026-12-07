@@ -45,6 +45,8 @@ h1{font-size:24px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0}h3{f
 .btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:14px}
 .btn:hover{border-color:var(--sky)}.btn.primary{background:var(--primary);color:var(--primary-ink);border-color:transparent}.btn.primary:hover{filter:brightness(1.12)}
 .btn.danger{background:var(--red);color:#fff;border-color:transparent}.btn.ghost{background:transparent}.btn.sm{padding:5px 10px;font-size:13px}.btn.on{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.brand-logo {width: 38px;height: 38px;object-fit: contain;flex-shrink: 0;}
+#mlogo .brand-logo {width: 30px;height: 30px;}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
 .grid{display:grid;gap:14px}.g5{grid-template-columns:repeat(5,1fr)}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.gauto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
 .stat{display:block;padding:14px 16px}.stat b{display:block;font-size:28px;line-height:1.1;margin-top:4px}.stat span{color:var(--muted);font-size:13px}
@@ -527,13 +529,13 @@ const NAV=[['dashboard','Dashboard','home'],['tasks','My Tasks','list'],['today'
 const route=()=>{const [name,param]=location.hash.replace(/^#\/?/,'').split('/');return {name:V[name]?name:'dashboard',param}};
 const navKey=n=>n==='search'||n==='overdue'?(n==='overdue'?'today':'tasks'):n;
 function buildShell(){
- $('#side').innerHTML=`<div class="brand"><span id="brandLogo">${logo(38)}</span><div><span id="brandName"></span><small>Plan Your Day. Stay on Track.</small></div></div>
+ $('#side').innerHTML=`<div class="brand"><img src="dayflow-icon-apple.png" id="brandLogo" class="brand-logo" alt="DayFlow"><div><span id="brandName"></span><small>Plan Your Day. Stay on Track.</small></div></div>
  <button class="btn primary" data-action="add-task">${ic('plus',18)} Add Task</button>
  <nav class="nav">${NAV.map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i)} ${l}${k==='today'?'<span class="cnt" id="odCnt" hidden></span>':''}</a>`).join('')}</nav><span class="spacer"></span><hr>
  <nav class="nav"><a href="#/settings" data-nav="settings">${ic('sliders')} Settings</a><a href="#/profile" data-nav="profile">${ic('user')} Profile</a></nav>`;
  $('#bnav').innerHTML=[['dashboard','Home','home'],['today','Today','sun'],['calendar','Calendar','cal'],['tasks','Tasks','list']].map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i,22)}${l}</a>`).join('')+`<button data-action="menu">${ic('menu',22)}More</button>`;
- $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML=logo(30,'#17365D');$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
- document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(logo(64,'#17365D'));
+ $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML='<img src="dayflow-icon.png" class="brand-logo" alt="DayFlow">';$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
+ document.querySelector('link[rel=icon]').href='dayflow-icon.png';
  updateShell();
 }
 function updateShell(){$('#brandName').textContent=S.settings.appName||'DayFlow';document.title=(S.settings.appName||'DayFlow')+' — Plan Your Day';updateBadge()}
