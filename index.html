@@ -534,8 +534,8 @@ function buildShell(){
  <nav class="nav">${NAV.map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i)} ${l}${k==='today'?'<span class="cnt" id="odCnt" hidden></span>':''}</a>`).join('')}</nav><span class="spacer"></span><hr>
  <nav class="nav"><a href="#/settings" data-nav="settings">${ic('sliders')} Settings</a><a href="#/profile" data-nav="profile">${ic('user')} Profile</a></nav>`;
  $('#bnav').innerHTML=[['dashboard','Home','home'],['today','Today','sun'],['calendar','Calendar','cal'],['tasks','Tasks','list']].map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i,22)}${l}</a>`).join('')+`<button data-action="menu">${ic('menu',22)}More</button>`;
- $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML='<img src="dayflow-icon.png" class="brand-logo" alt="DayFlow">';$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
- document.querySelector('link[rel=icon]').href='dayflow-icon.png';
+ $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML='<img src="dayflow-icon-apple.png" class="brand-logo" alt="DayFlow">';$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
+ document.querySelector('link[rel=icon]').href='dayflow-icon-apple.png';
  updateShell();
 }
 function updateShell(){$('#brandName').textContent=S.settings.appName||'DayFlow';document.title=(S.settings.appName||'DayFlow')+' — Plan Your Day';updateBadge()}
