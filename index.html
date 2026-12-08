@@ -126,8 +126,54 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
  h1{font-size:21px}.task{padding:11px 10px}#toasts{bottom:140px}
 }
 </style>
+
+<!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 </head>
 <body>
+
+<body>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" style="
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#f5f6fa;
+  padding:24px;
+">
+  <div style="
+    width:100%;
+    max-width:400px;
+    background:white;
+    padding:32px;
+    border-radius:20px;
+    box-shadow:0 10px 40px rgba(0,0,0,.08);
+  ">
+    <h2 style="margin:0 0 8px">Welcome to DayFlow</h2>
+    <p style="color:#777;margin:0 0 24px">Sign in to access your workspace.</p>
+
+    <label>Email</label>
+    <input id="loginEmail" type="email" placeholder="Enter your email"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box">
+
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="Enter your password"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box">
+
+    <button id="loginBtn" type="button"
+      style="width:100%;padding:13px;border:0;border-radius:10px;background:#5267e8;color:white;font-weight:600;cursor:pointer">
+      Sign In
+    </button>
+
+    <p id="authMessage" style="color:#d33;font-size:13px;margin-top:14px"></p>
+  </div>
+</div>
+
 <div id="app">
  <aside id="side" class="side"></aside>
  <div class="scrim" id="scrim" data-action="menu"></div>
@@ -151,6 +197,16 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 
 <script>
 'use strict';
+
+/* ============ SUPABASE CONFIG ============ */
+const SUPABASE_URL = 'https://qpmykpoosopjtycpobis.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_fbgHq0TrhiCYCGdVrMvP_w_5IybxHyR';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
 /* ============ helpers ============ */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -256,9 +312,45 @@ function normalize(){
  S.settings=Object.assign(defaultSettings(),S.settings||{});if(S.settings.theme!=='light'&&S.settings.theme!=='dark')S.settings.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';S.tasks=(S.tasks||[]).map(t=>newTask(t));S.projects=S.projects||[];S.notifications=S.notifications||[];S.meta=S.meta||{};if(!S.meta.deviceId)S.meta.deviceId=uid('dev');
  S.categories=S.categories&&S.categories.length?S.categories:defaultCats();if(!S.categories.some(c=>c.id==='others'))S.categories.push(defaultCats().pop());
 }
-let syncT=null;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Could not save – storage is full or blocked. Export a backup.','error')}
- if(S.settings.pushSubscribed){clearTimeout(syncT);syncT=setTimeout(syncPush,1500)}}
+let syncT = null;
+let cloudSaveT = null;
+
+function save() {
+  // Save locally first
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) {
+    toast('Could not save – storage is full or blocked. Export a backup.', 'error');
+  }
+
+  // Save to Supabase after changes
+  if (cloudReady && currentUser) {
+    clearTimeout(cloudSaveT);
+
+    cloudSaveT = setTimeout(async () => {
+      try {
+        const { error } = await supabaseClient
+          .from('dayflow_state')
+          .upsert({
+            user_id: currentUser.id,
+            app_data: S,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+
+        if (error) throw error;
+      } catch (e) {
+        console.error('Cloud save failed:', e);
+        toast('Cloud sync failed. Your data is still saved on this device.', 'error');
+      }
+    }, 1000);
+  }
+
+  // Keep existing push notification sync
+  if (S.settings.pushSubscribed) {
+    clearTimeout(syncT);
+    syncT = setTimeout(syncPush, 1500);
+  }
+}
 
 /* ============ selectors ============ */
 const catOf=t=>S.categories.find(c=>c.id===t.categoryId)||S.categories.find(c=>c.id==='others');
@@ -541,7 +633,13 @@ function buildShell(){
  $('#side').innerHTML=`<div class="brand"><span id="brandLogo">${logo(38)}</span><div><span id="brandName"></span><small>Plan Your Day. Stay on Track.</small></div></div>
  <button class="btn primary" data-action="add-task">${ic('plus',18)} Add Task</button>
  <nav class="nav">${NAV.map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i)} ${l}${k==='today'?'<span class="cnt" id="odCnt" hidden></span>':''}</a>`).join('')}</nav><span class="spacer"></span><hr>
- <nav class="nav"><a href="#/settings" data-nav="settings">${ic('sliders')} Settings</a><a href="#/profile" data-nav="profile">${ic('user')} Profile</a></nav>`;
+<nav class="nav">
+  <a href="#/settings" data-nav="settings">${ic('sliders')} Settings</a>
+  <a href="#/profile" data-nav="profile">${ic('user')} Profile</a>
+  <button class="btn ghost" data-action="logout" style="width:100%;justify-content:flex-start">
+    ${ic('log-out')} Sign Out
+  </button>
+</nav>`;
  $('#bnav').innerHTML=[['dashboard','Home','home'],['today','Today','sun'],['calendar','Calendar','cal'],['tasks','Tasks','list']].map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i,22)}${l}</a>`).join('')+`<button data-action="menu">${ic('menu',22)}More</button>`;
  $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML=logo(30,'#17365D');$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
  document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(logo(64,'#17365D'));
@@ -683,6 +781,24 @@ F['cat-save']=f=>{
 
 /* ============ actions ============ */
 const A={};
+A['logout'] = async () => {
+  if (!await confirmBox('Are you sure you want to sign out?', 'Sign Out')) return;
+
+  cloudReady = false;
+
+  const { error } = await supabaseClient.auth.signOut();
+
+  if (error) {
+    toast('Sign out failed: ' + error.message, 'error');
+    return;
+  }
+
+  currentUser = null;
+  $('#authScreen').style.display = 'flex';
+  $('#loginEmail').value = '';
+  $('#loginPassword').value = '';
+  $('#authMessage').textContent = '';
+};
 const afterChange=id=>{save();render();if(ui.detailId===id)openDetail(id)};
 A['theme-toggle']=()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';save();applyTheme();if(route().name==='settings')render()};
 A['menu']=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('show',$('#side').classList.contains('open'))};
@@ -840,15 +956,146 @@ async function syncPush(){
   await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:S.meta.deviceId,reminders:items})})}catch(e){}
 }
 
+/* ============ CLOUD DATA ============ */
+let currentUser = null;
+let cloudReady = false;
+
+async function startApp(user) {
+  currentUser = user;
+  cloudReady = false;
+
+  // Load existing data from this browser first
+  load();
+
+  const { data: cloudData, error } = await supabaseClient
+    .from('dayflow_state')
+    .select('app_data')
+    .eq('user_id', user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (cloudData) {
+    // Cloud data already exists: use it
+    S = cloudData.app_data;
+    normalize();
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } else {
+    // First login: preserve existing browser data in the cloud
+    const { error: uploadError } = await supabaseClient
+      .from('dayflow_state')
+      .upsert({
+        user_id: user.id,
+        app_data: S,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+
+    if (uploadError) throw uploadError;
+  }
+
+  cloudReady = true;
+  $('#authScreen').style.display = 'none';
+
+  buildShell();
+  applyTheme();
+
+  if (!location.hash) {
+    location.hash = '#/dashboard';
+  } else {
+    render();
+  }
+
+  tick();
+}
+
+/* ============ SUPABASE LOGIN ============ */
+$('#loginBtn').addEventListener('click', async () => {
+  const email = $('#loginEmail').value.trim();
+  const password = $('#loginPassword').value;
+  const message = $('#authMessage');
+  const button = $('#loginBtn');
+
+  if (!email || !password) {
+    message.textContent = 'Please enter your email and password.';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Signing in...';
+  message.textContent = '';
+
+  try {
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await startApp(data.user);
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Sign In';
+  }
+});
+
 /* ============ boot ============ */
-function applyTheme(){const dark=S.settings.theme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';const b=$('#themeBtn');if(b){b.innerHTML=ic(dark?'sun':'moon');b.title=dark?'Switch to light mode':'Switch to dark mode'}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#0E1726':'#17365D'}
-load();buildShell();applyTheme();
-if(!location.hash)location.hash='#/dashboard';else render();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{});
-tick();setInterval(tick,20000);
-setInterval(()=>{if(!modalOpen()&&!document.activeElement.matches('input,textarea,select'))render()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();if(!modalOpen())render()}});
-window.__dayflow={get S(){return S},parseQuick,tick,spawnNext,setStatus}; // for testing
+function applyTheme(){
+  const dark = S.settings.theme === 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = $('#themeBtn');
+  if (b) {
+    b.innerHTML = ic(dark ? 'sun' : 'moon');
+    b.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  }
+  const m = document.querySelector('meta[name=theme-color]');
+  if (m) m.content = dark ? '#0E1726' : '#17365D';
+}
+
+async function initializeDayFlow() {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) {
+    $('#authMessage').textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    try {
+      await startApp(data.session.user);
+    } catch (e) {
+      $('#authMessage').textContent = 'Could not load cloud data: ' + e.message;
+    }
+  } else {
+    $('#authScreen').style.display = 'flex';
+  }
+}
+
+initializeDayFlow();
+
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register('sw.js')
+    .then(r => { swReg = r })
+    .catch(() => {});
+}
+
+setInterval(() => {
+  if (cloudReady && S) tick();
+}, 20000);
+
+setInterval(() => {
+  if (cloudReady && S && !modalOpen() &&
+      !document.activeElement.matches('input,textarea,select')) render();
+}, 60000);
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && cloudReady && S) {
+    tick();
+    if (!modalOpen()) render();
+  }
+});
 </script>
 </body>
 </html>
