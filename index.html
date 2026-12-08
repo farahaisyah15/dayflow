@@ -632,7 +632,7 @@ const NAV=[['dashboard','Dashboard','home'],['tasks','My Tasks','list'],['today'
 const route=()=>{const [name,param]=location.hash.replace(/^#\/?/,'').split('/');return {name:V[name]?name:'dashboard',param}};
 const navKey=n=>n==='search'||n==='overdue'?(n==='overdue'?'today':'tasks'):n;
 function buildShell(){
- $('#side').innerHTML=`<div class="brand"><img src="moneymate-icon-apple.png" alt="MoneyMate" class="brand-icon"><div><span id="brandName"></span><small>Plan Your Day. Stay on Track.</small></div></div>
+ $('#side').innerHTML=`<div class="brand"><img src="dayflow-icon-apple.png" alt="DayFlow" class="brand-icon"><div><span id="brandName"></span><small>Plan Your Day. Stay on Track.</small></div></div>
  <button class="btn primary" data-action="add-task">${ic('plus',18)} Add Task</button>
  <nav class="nav">${NAV.map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i)} ${l}${k==='today'?'<span class="cnt" id="odCnt" hidden></span>':''}</a>`).join('')}</nav><span class="spacer"></span><hr>
 <nav class="nav">
