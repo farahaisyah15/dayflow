@@ -105,6 +105,10 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 .pcard{cursor:pointer}.pcard:hover{border-color:var(--sky)}
 .banner{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;background:var(--orange-bg);color:var(--orange);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:14px;font-weight:500}
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);flex-wrap:wrap}.set:last-child{border:0}.set small{display:block;color:var(--muted)}
+/* Developer signature */
+.sig{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; margin:24px auto 12px; padding:12px; text-align:center;}
+.sig .cap{font-size:11px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; font-weight:600; }
+.sig img{width:160px; max-width:100%; height:auto; object-fit:contain; display:block; }
 .bnav,.fab,.scrim{display:none}
 .avatar{width:64px;height:64px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700}
 .emojis{display:flex;gap:4px;flex-wrap:wrap}.emojis button{border:1px solid var(--border);background:var(--surface);border-radius:8px;font-size:18px;width:36px;height:36px;cursor:pointer}
@@ -518,7 +522,11 @@ V.settings=()=>{
  ${setRow('Backup / export all data (JSON)','Tasks, categories, projects and settings.',`<button class="btn sm" data-action="export-json">Download backup</button>`)}
  ${setRow('Restore / import JSON','Replaces current data with the backup.',`<button class="btn sm" data-action="import">Choose file…</button>`)}
  ${setRow('Sample data','',S.tasks.some(t=>t.sample)||S.projects.some(p=>p.sample)?`<button class="btn sm" data-action="remove-sample">Remove sample data</button>`:`<button class="btn sm" data-action="load-sample">Add sample data</button>`)}
- ${setRow('Reset everything','Deletes all tasks, projects, categories and settings.',`<button class="btn sm danger" data-action="reset">Reset…</button>`)}</div>`;
+ ${setRow('Reset everything','Deletes all tasks, projects, categories and settings.',`<button class="btn sm danger" data-action="reset">Reset…</button>`)}</div>
+<div class="sig">
+  <div class="cap">Developed by</div>
+  <img src="developersignature.png" alt="Developer signature">
+</div>`;
 };
 V.profile=()=>{const s=S.settings,done=S.tasks.filter(isDone).length;
  return phead('Profile','')+`<div class="card"><div class="row" style="gap:16px;margin-bottom:12px"><div class="avatar">${esc((s.userName||'Y')[0].toUpperCase())}</div><div><h2>${esc(s.userName||'Your name')}</h2><span class="sub">Using ${esc(s.appName)} since ${fmtDate(dateInTz(S.meta.createdAt),false)}</span></div></div>
