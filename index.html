@@ -39,7 +39,7 @@ h1{font-size:24px;margin:0;letter-spacing:-.01em}h2{font-size:17px;margin:0}h3{f
 .icon-btn{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:12px;width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
 .icon-btn.sm{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--muted)}.icon-btn.sm:hover{background:var(--soft);color:var(--text)}
 .badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;border-radius:99px;padding:1px 5px;min-width:17px;text-align:center}
-.menu-btn,.mlogo{display:none}
+.menu-btn{display:none}
 #view{padding:24px;max-width:1100px;width:100%;margin:0 auto}
 .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:18px}
 .sub{color:var(--muted);margin:4px 0 0}.pact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -119,7 +119,7 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 @media(max-width:900px){
  .side{position:fixed;left:0;top:0;z-index:70;transform:translateX(-100%);transition:transform .2s;box-shadow:6px 0 30px rgba(0,0,0,.3)}.side.open{transform:none}
  .scrim.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:65}
- .menu-btn,.mlogo{display:inline-flex}.top{padding:10px 12px}.top .add-top{display:none}
+ .menu-btn{display:inline-flex}.top{padding:10px 12px}.top .add-top{display:none}
  #view{padding:16px 12px 150px}.g5{grid-template-columns:repeat(2,1fr)}.g5>*:first-child{grid-column:span 2}.g2,.g3{grid-template-columns:1fr}.board{grid-template-columns:repeat(6,240px)}
  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:40;background:var(--surface);border-top:1px solid var(--border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .bnav a,.bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);background:none;border:0;padding:6px 0;cursor:pointer}.bnav a.active{color:var(--primary)}
@@ -234,7 +234,6 @@ repeat:'<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4
 copy:'<path d="M9 9h11v11H9zM5 15H4V4h11v1"/>',left:'<path d="M15 18l-6-6 6-6"/>',right:'<path d="M9 6l6 6-6 6"/>',
 board:'<path d="M3 3h6v18H3zM15 3h6v10h-6z"/>',check:'<path d="M5 12l5 5L20 7" stroke-width="3"/>',paperclip:'<path d="M21 12l-9 9a5 5 0 0 1-7-7l9-9a3 3 0 0 1 4 4l-9 9a1 1 0 0 1-2-2l8-8"/>'};
 const ic=(n,s=18)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
-const logo=(size=36,bg='#4A90D9')=>`<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-label="DayFlow logo"><rect x="3" y="3" width="58" height="58" rx="17" fill="${bg}"/><g fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 23l4.5 4.5L27 18"/><path d="M15 42l4.5 4.5L27 37"/><path d="M35 23h14"/><path d="M35 42h14" opacity=".75"/></g></svg>`;
 
 /* ============ dates ============ */
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -643,8 +642,7 @@ function buildShell(){
   </button>
 </nav>`;
  $('#bnav').innerHTML=[['dashboard','Home','home'],['today','Today','sun'],['calendar','Calendar','cal'],['tasks','Tasks','list']].map(([k,l,i])=>`<a href="#/${k}" data-nav="${k}">${ic(i,22)}${l}</a>`).join('')+`<button data-action="menu">${ic('menu',22)}More</button>`;
- $('#menuBtn').innerHTML=ic('menu');$('#mlogo').innerHTML=logo(30,'#17365D');$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
- document.querySelector('link[rel=icon]').href='data:image/svg+xml,'+encodeURIComponent(logo(64,'#17365D'));
+ $('#menuBtn').innerHTML=ic('menu');$('#sIc').innerHTML=ic('search',16);$('#bellIc').innerHTML=ic('bell');$('#addTop').innerHTML=ic('plus',16)+' Add Task';$('#fab').innerHTML=ic('plus',26);
  updateShell();
 }
 function updateShell(){applyTheme();$('#brandName').textContent=S.settings.appName||'DayFlow';document.title=(S.settings.appName||'DayFlow')+' — Plan Your Day';updateBadge()}
@@ -913,7 +911,6 @@ async function importFile(file){
 
 /* ============ notifications engine ============ */
 let swReg=null;
-const ICON_URL='data:image/svg+xml,'+encodeURIComponent(logo(128,'#17365D'));
 function notify(type,title,body,taskId){
  S.notifications.push({id:uid('n'),type,title,body,taskId:taskId||null,createdAt:nowISO(),read:false});
  if(S.notifications.length>100)S.notifications=S.notifications.slice(-100);
