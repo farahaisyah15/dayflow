@@ -7,7 +7,6 @@
 <link rel="icon" href="dayflow-icon-apple.png">
 <link rel="apple-touch-icon" href="dayflow-icon-apple.png">
 <title>DayFlow</title>
-<link rel="icon" href="data:,">
 <style>
 :root{--navy:#17365D;--sky:#4A90D9;--bg:#F4F8FC;--surface:#fff;--text:#1D2939;--muted:#667085;--border:#E3EAF3;--primary:#17365D;--primary-ink:#fff;--side:#17365D;
 --green:#2F9E6B;--green-bg:#E6F6EE;--orange:#E08A1E;--orange-bg:#FFF2E0;--red:#D6455D;--red-bg:#FDE9EC;--soft:#EAF2FB;
@@ -136,8 +135,6 @@ label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mu
 </head>
 <body>
 
-<body>
-
 <!-- ============ AUTH SCREEN ============ -->
 <div id="authScreen" style="
   position:fixed;
@@ -214,7 +211,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const uid=p=>p+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const ICONS={
+const ICONS={'log-out':'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
 home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
 list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -911,6 +908,7 @@ async function importFile(file){
 
 /* ============ notifications engine ============ */
 let swReg=null;
+const ICON_URL = 'dayflow-icon-apple.png';
 function notify(type,title,body,taskId){
  S.notifications.push({id:uid('n'),type,title,body,taskId:taskId||null,createdAt:nowISO(),read:false});
  if(S.notifications.length>100)S.notifications=S.notifications.slice(-100);
